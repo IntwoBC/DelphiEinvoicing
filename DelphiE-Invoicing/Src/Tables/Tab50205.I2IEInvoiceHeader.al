@@ -74,7 +74,7 @@ table 50205 "I2I E-Invoice Header"
         {
             Caption = 'Original Invoice Date (IBT-026)';
         }
-        field(20; "Credit Note Reason"; Text[50])
+        field(20; "Credit Note Reason"; Text[10])
         {
             Caption = 'Credit Note Reason (BTAE-03)';
         }

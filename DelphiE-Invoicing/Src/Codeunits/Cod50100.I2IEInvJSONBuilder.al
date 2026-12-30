@@ -268,7 +268,7 @@ codeunit 50200 "I2I E-Inv. JSON Builder"
             AddText(Reference, 'referenceDate', GetPrecedingInvoiceDateTime(TempSalesHeader."Applies-to Doc. No."));
             References.Add(Reference);
             Doc.Add('documentReferenceDetails', References);
-            AddText(Doc, 'noteReason', Helper.GetCreditNoteReason(TempSalesHeader."Reason Code"));
+            AddText(Doc, 'noteReason', TempSalesHeader."Reason Code");      // BTAE-03: the Reason Code itself (DL8.61.1.A - DL8.61.1.E, VD)
         end;
 
         // ---------- Parties (flat billFrom* / billTo* / ShipTo* attributes) ----------

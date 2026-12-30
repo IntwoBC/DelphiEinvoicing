@@ -90,7 +90,7 @@ pageextension 50214 "I2I Sales Return Order" extends "Sales Return Order"
                 ApplicationArea = All;
                 Caption = 'Reason Code';
                 ShowMandatory = EInvoicingEnabled;
-                ToolTip = 'Specifies the reason for the return. Its Credit Note Reason is sent to ASP as noteReason (BTAE-03).';
+                ToolTip = 'Specifies the reason for the return. Its Code is sent to ASP as noteReason (BTAE-03).';
             }
         }
         addafter("Invoice Details")

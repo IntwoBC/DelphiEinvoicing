@@ -39,6 +39,7 @@ codeunit 50212 "I2I E-Inv. Data Helper"
         TempSalesHeader."Document Type" := TempSalesHeader."Document Type"::"Credit Memo";
         TempSalesHeader."No." := SalesCrMemoHeader."No.";
         ApplyCustomerFallbacks(TempSalesHeader);
+        ApplyInvoiceShipTo(TempSalesHeader);
         TempSalesHeader.Insert(false);
 
         SalesCrMemoLine.SetRange("Document No.", SalesCrMemoHeader."No.");
@@ -61,6 +62,7 @@ codeunit 50212 "I2I E-Inv. Data Helper"
         TempSalesHeader.Init();
         TempSalesHeader.TransferFields(SalesHeader);
         ApplyCustomerFallbacks(TempSalesHeader);
+        ApplyInvoiceShipTo(TempSalesHeader);
         TempSalesHeader.Insert(false);
 
         SalesLine.SetRange("Document Type", SalesHeader."Document Type");
@@ -98,6 +100,32 @@ codeunit 50212 "I2I E-Inv. Data Helper"
             TempSalesHeader."Payment Method Code" := Customer."Payment Method Code";
         if (TempSalesHeader."Bill-to County" = '') and (TempSalesHeader."Bill-to Country/Region Code" = Customer."Country/Region Code") then
             TempSalesHeader."Bill-to County" := Customer.County;
+    end;
+
+    // Credit documents: BC replaces the Ship-to address with the company's (or location's) own address, so the
+    // deliver-to block (IBT-075 .. IBT-080, incl. ShipToCountrySubdivision) would differ from the invoice.
+    // Validation and payload therefore use the ship-to of the original invoice (Applies-to Doc. No.).
+    // Only the temporary copy changes. Without an original invoice the document's own ship-to is kept.
+    local procedure ApplyInvoiceShipTo(var TempSalesHeader: Record "Sales Header" temporary)
+    var
+        SalesInvoiceHeader: Record "Sales Invoice Header";
+    begin
+        if not (TempSalesHeader."Document Type" in [TempSalesHeader."Document Type"::"Credit Memo", TempSalesHeader."Document Type"::"Return Order"]) then
+            exit;
+        if (TempSalesHeader."Applies-to Doc. Type" <> TempSalesHeader."Applies-to Doc. Type"::Invoice) or (TempSalesHeader."Applies-to Doc. No." = '') then
+            exit;
+        if not SalesInvoiceHeader.Get(TempSalesHeader."Applies-to Doc. No.") then
+            exit;
+        TempSalesHeader."Ship-to Code" := SalesInvoiceHeader."Ship-to Code";
+        TempSalesHeader."Ship-to Name" := SalesInvoiceHeader."Ship-to Name";
+        TempSalesHeader."Ship-to Name 2" := SalesInvoiceHeader."Ship-to Name 2";
+        TempSalesHeader."Ship-to Address" := SalesInvoiceHeader."Ship-to Address";
+        TempSalesHeader."Ship-to Address 2" := SalesInvoiceHeader."Ship-to Address 2";
+        TempSalesHeader."Ship-to City" := SalesInvoiceHeader."Ship-to City";
+        TempSalesHeader."Ship-to Post Code" := SalesInvoiceHeader."Ship-to Post Code";
+        TempSalesHeader."Ship-to County" := SalesInvoiceHeader."Ship-to County";
+        TempSalesHeader."I2I Ship-to County" := SalesInvoiceHeader."I2I Ship-to County";
+        TempSalesHeader."Ship-to Country/Region Code" := SalesInvoiceHeader."Ship-to Country/Region Code";
     end;
 
     local procedure ClearBuffers(var TempSalesHeader: Record "Sales Header" temporary; var TempSalesLine: Record "Sales Line" temporary)

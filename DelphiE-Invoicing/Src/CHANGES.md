@@ -128,3 +128,11 @@ Still open with DPW: legalAgency.agencyID (Agency master), legalRegNo format, va
 - A blank Ship-to Country/Region Code is treated as a domestic address (the company's country, AE by default), so `ShipToCountry` and the emirate are sent instead of a blank country and the city.
 - The fallback to the Ship-to Address / customer card compares countries by ISO code, so a blank country on the card and `AE` on the document (or the other way round) no longer stop the emirate from being found.
 - Validator: a domestic document with a UAE ship-to address and no Ship-to emirate now gets an IBT-079 error, and a ship-to emirate that isn't AUH, DXB, SHJ, AJM, UAQ, RAK or FUJ is rejected (domestic and export).
+
+## Update – credit memo ship-to same as the invoice
+- BC replaces the Ship-to address of a credit memo / return order with the company's (or location's) address, so `ShipToCountrySubdivision` and the other `ShipTo*` values differed from the invoice, or were missing.
+- Validation, the save payload and the E-Invoice snapshot now use the ship-to address of the original invoice (Applies-to Doc. Type = Invoice, Applies-to Doc. No.). The credit memo in BC is not changed.
+- Without an original invoice (for example a volume discount) the credit memo's own ship-to is used, as before.
+
+## Update – noteReason from the Reason Code
+- `noteReason` (BTAE-03) now sends the **Code** of the credit memo's Reason Code (DL8.61.1.A to DL8.61.1.E, VD) instead of the Credit Note Reason name cut to 10 characters. Credit Note Reason on the Reason Codes page is still required: it filters the reason lookup and identifies volume discounts.
