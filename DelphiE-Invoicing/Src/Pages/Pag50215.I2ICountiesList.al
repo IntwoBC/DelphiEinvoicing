@@ -15,12 +15,13 @@ page 50215 "I2I Counties"
             {
                 field("I2I Country Region Code"; Rec."I2I Country Region Code")
                 {
-                    Editable = false;
+                    Editable = True;
                     ApplicationArea = All;
                 }
                 field("I2I County Code"; Rec."I2I County Code")
                 {
                     ApplicationArea = All;
+                    Editable=true;
                 }
                 field("I2I County Name"; Rec."I2I County Name")
                 {

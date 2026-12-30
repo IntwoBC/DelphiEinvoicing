@@ -8,6 +8,7 @@ table 50202 "I2I Counties"
         field(1; "I2I Country Region Code"; Code[20])
         {
             Caption = 'Country Region Code';
+            TableRelation="Country/Region".Code;
         }
         field(2; "I2I County Code"; Code[20])
         {
